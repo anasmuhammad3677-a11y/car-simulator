@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+    <title>Anas Racing — Open World</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #101820;
+            font-family: system-ui, Segoe UI, sans-serif;
+            color: #fff
+        }
+
+        #game {
+            position: fixed;
+            inset: 0
+        }
+
+        canvas {
+            display: block
+        }
+
+        #hud {
+            position: fixed;
+            inset: 0;
+            pointer-events: none
+        }
+
+        .panel {
+            background: linear-gradient(135deg, #101820dd, #182a35cc);
+            border: 1px solid #d4b06a88;
+            border-radius: 14px;
+            padding: 10px 14px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 30px #0005
+        }
+
+        #brand {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #f1ce83;
+            font-size: 17px
+        }
+
+        #stats {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            min-width: 145px;
+            text-align: right;
+            font-size: 12px;
+            line-height: 1.7
+        }
+
+        #mission {
+            position: absolute;
+            top: 105px;
+            left: 14px;
+            font-size: 12px;
+            max-width: 220px
+        }
+
+        #mission b {
+            color: #f1ce83;
+            display: block;
+            font-size: 13px;
+            margin-bottom: 3px
+        }
+
+        #help {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: #e7edf2;
+            white-space: nowrap
+        }
+
+        #toast {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffe2a1;
+            text-shadow: 0 3px 15px #000;
+            opacity: 0;
+            transition: opacity .25s
+        }
+
+        #start {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(120deg, #08121beF, #101e2beF), radial-gradient(circle at 70% 30%, #4c6577, #08121b);
+            display: grid;
+            place-items: center;
+            z-index: 5
+        }
+
+        .card {
+            width: min(92vw, 480px);
+            padding: 30px;
+            border: 1px solid #c7a45e88;
+            border-radius: 24px;
+            background: #0c1823eF;
+            box-shadow: 0 25px 80px #0009;
+            text-align: center
+        }
+
+        .logo {
+            font-size: 13px;
+            letter-spacing: 5px;
+            color: #d9b66d;
+            font-weight: 800
+        }
+
+        .card h1 {
+            font-size: clamp(34px, 8vw, 56px);
+            line-height: .95;
+            margin: 12px 0;
+            color: #fff
+        }
+
+        .card p {
+            color: #b9c7d1;
+            line-height: 1.6;
+            font-size: 14px
+        }
+
+        button {
+            border: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f0d18b, #b98c42);
+            color: #101820;
+            font-weight: 900;
+            padding: 14px 25px;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 7px 22px #c79d4c44
+        }
+
+        #mobile {
+            display: none;
+            position: fixed;
+            inset: auto 0 18px 0;
+            z-index: 3;
+            pointer-events: none;
+            justify-content: space-between;
+            padding: 0 20px
+        }
+
+        .pad {
+            display: grid;
+            grid-template-columns: repeat(3, 48px);
+            grid-template-rows: repeat(2, 48px);
+            gap: 5px;
+            pointer-events: auto
+        }
+
+        .ctrl {
+            border: 1px solid #ffffff66;
+            background: #102333bb;
+            color: white;
+            border-radius: 12px;
+            font-size: 19px;
+            font-weight: 800;
+            touch-action: none;
+            user-select: none
+        }
+
+        .ctrl:active {
+            background: #bd914d
+        }
+
+        #pedals {
+            display: flex;
+            gap: 9px;
+            align-items: end;
+            pointer-events: auto
+        }
+
+        .pedals {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            font-size: 12px
+        }
+
+        @media(max-width:700px) {
+            #mobile {
+                display: flex
+            }
+
+            #help {
+                bottom: 155px;
+                font-size: 10px
+            }
+
+            #mission {
+                top: 105px
+            }
+
+            #stats {
+                font-size: 11px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game"></div>
+    <div id="hud">
+        <div id="brand" class="panel">ANAS <span style="color:#fff">RACING</span></div>
+        <div id="stats" class="panel">CITY: <b>NEON BAY</b><br>SPEED: <b id="speed">0</b> km/h<br>CASH: <b
+                id="cash">$0</b><br>CHECKPOINTS: <b id="score">0 / 8</b></div>
+        <div id="mission" class="panel"><b>FREE ROAM CHALLENGE</b>Drive through the glowing gold rings around the city.
+            Explore freely and collect all 8.</div>
+        <div id="help" class="panel">WASD / ARROWS: DRIVE · SPACE: HANDBRAKE · SHIFT: BOOST · R: RESET CAR</div>
+        <div id="toast"></div>
+    </div>
+    <div id="mobile">
+        <div class="pad">
+            <button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl"
+                data-key="ArrowUp">▲</button><button class="ctrl" data-key="ArrowRight">▶</button>
+            <button class="ctrl" data-key="Space">⏹</button><button class="ctrl" data-key="ArrowDown">▼</button><button
+                class="ctrl" data-key="Shift">⚡</button>
+        </div>
+        <div id="pedals"><button class="ctrl pedals" data-key="ArrowDown">BRAKE</button><button class="ctrl pedals"
+                data-key="ArrowUp">GAS</button></div>
+    </div>
+    <div id="start">
+        <div class="card">
+            <div class="logo">OPEN WORLD • 3D CITY</div>
+            <h1>ANAS<br><span style="color:#e3bd73">RACING</span></h1>
+            <p>Welcome to Neon Bay. Take the wheel, explore a living city, hit the boost and collect the golden
+                checkpoints.</p>
+            <p><b>Desktop:</b> WASD / Arrow keys<br><b>Mobile:</b> on-screen driving controls</p><button id="play">ENTER
+                THE CITY</button>
+        </div>
+    </div>
+    <script
+        type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+    <script type="module">
+        import * as THREE from 'three';
+        const host = document.getElementById('game');
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0x91a9b6); scene.fog = new THREE.Fog(0x91a9b6, 85, 260);
+        const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .1, 500);
+        const renderer = new THREE.WebGLRenderer({antialias: true}); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; host.appendChild(renderer.domElement);
+        scene.add(new THREE.HemisphereLight(0xddeeff, 0x33404a, 2.0));
+        const sun = new THREE.DirectionalLight(0xffe3b0, 3.2); sun.position.set(-60, 100, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -130; sun.shadow.camera.right = 130; sun.shadow.camera.top = 130; sun.shadow.camera.bottom = -130; scene.add(sun);
+        const mat = (c, r = .8, m = 0) => new THREE.MeshStandardMaterial({color: c, roughness: r, metalness: m});
+        const roadMat = mat(0x252d34), sideMat = mat(0x9ca5a5), grassMat = mat(0x536e57), white = mat(0xe8e6dc), gold = mat(0xe7b95f, .3, .5);
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), grassMat); ground.rotation.x = -Math.PI / 2; ground.position.y = -.12; ground.receiveShadow = true; scene.add(ground);
+        const roads = [];
+        function road(x, z, w, d) {let m = new THREE.Mesh(new THREE.BoxGeometry(w, .12, d), roadMat); m.position.set(x, 0, z); m.receiveShadow = true; scene.add(m); roads.push({x, z, w, d});}
+        for (let i = -3; i <= 3; i++) {road(i * 42, 0, 12, 300); road(0, i * 42, 300, 12)}
+        // lane dashes
+        for (let i = -3; i <= 3; i++)for (let z = -140; z < 145; z += 12) {let dash = new THREE.Mesh(new THREE.BoxGeometry(.18, .035, 5), gold); dash.position.set(i * 42, .09, z); scene.add(dash)}
+        for (let i = -3; i <= 3; i++)for (let x = -140; x < 145; x += 12) {let dash = new THREE.Mesh(new THREE.BoxGeometry(5, .035, .18), white); dash.position.set(x, .09, i * 42); scene.add(dash)}
+        // sidewalks and city blocks
+        const buildingMats = [0x52616d, 0x697782, 0x8a8276, 0x394c5b, 0x9a8f7c, 0x4b5961].map(c => mat(c, .72, .12));
+        const windowMat = new THREE.MeshStandardMaterial({color: 0xffd88c, emissive: 0x8a5520, emissiveIntensity: .35, roughness: .3});
+        for (let gx = -3; gx < 3; gx++)for (let gz = -3; gz < 3; gz++) {
+            let cx = gx * 42 + 21, cz = gz * 42 + 21;
+            const park = (gx + gz) % 5 === 0;
+            if (park) {
+                let p = new THREE.Mesh(new THREE.BoxGeometry(25, .25, 25), grassMat); p.position.set(cx, .02, cz); scene.add(p);
+                for (let n = 0; n < 7; n++) {let tx = cx + (Math.random() - .5) * 20, tz = cz + (Math.random() - .5) * 20; tree(tx, tz)} continue;
+            }
+            for (let n = 0; n < 3; n++) {
+                let bw = 6 + Math.random() * 7, bd = 6 + Math.random() * 7, bh = 9 + Math.random() * 35;
+                let bx = cx + (Math.random() - .5) * 20, bz = cz + (Math.random() - .5) * 20;
+                let b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), buildingMats[Math.floor(Math.random() * buildingMats.length)]); b.position.set(bx, bh / 2, bz); b.castShadow = true; b.receiveShadow = true; scene.add(b);
+                let roof = new THREE.Mesh(new THREE.BoxGeometry(bw + .2, .35, bd + .2), mat(0x303c43)); roof.position.set(bx, bh + .12, bz); scene.add(roof);
+                // visible front windows
+                for (let yy = 3; yy < bh - 1; yy += 3.5)for (let xx = -bw / 2 + 1; xx < bw / 2 - 0.5; xx += 2) {let win = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.35, .06), windowMat); win.position.set(bx + xx, yy, bz - bd / 2 - .04); scene.add(win)}
+            }
+        }
+        function tree(x, z) {let trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, 2, 7), mat(0x59422d)); trunk.position.set(x, 1, z); scene.add(trunk); let crown = new THREE.Mesh(new THREE.SphereGeometry(1.45, 8, 7), mat(0x315b42)); crown.position.set(x, 2.8, z); crown.scale.y = 1.2; crown.castShadow = true; scene.add(crown)}
+        // player car, sporty coupe
+        const car = new THREE.Group(); scene.add(car);
+        const bodyMat = mat(0x123c67, .28, .7), glassMat = new THREE.MeshPhysicalMaterial({color: 0x152b39, metalness: .4, roughness: .12, clearcoat: 1});
+        let chassis = new THREE.Mesh(new THREE.BoxGeometry(2.15, .58, 4.2), bodyMat); chassis.position.y = .82; chassis.castShadow = true; car.add(chassis);
+        let hood = new THREE.Mesh(new THREE.BoxGeometry(2.05, .25, 1.2), bodyMat); hood.position.set(0, 1.12, -1.35); car.add(hood);
+        let cabin = new THREE.Mesh(new THREE.BoxGeometry(1.68, .72, 1.85), glassMat); cabin.position.set(0, 1.42, .15); cabin.castShadow = true; car.add(cabin);
+        let roof = new THREE.Mesh(new THREE.BoxGeometry(1.72, .12, 1.35), bodyMat); roof.position.set(0, 1.82, .18); car.add(roof);
+        for (let x of [-.82, .82]) for (let z of [-1.42, 1.42]) {let lamp = new THREE.Mesh(new THREE.BoxGeometry(.35, .16, .08), mat(0xfff1c2, .2)); lamp.position.set(x, .93, z < 0 ? -2.12 : 2.12); car.add(lamp)}
+        const wheels = []; for (let x of [-1, 1]) for (let z of [-1.35, 1.35]) {let w = new THREE.Mesh(new THREE.CylinderGeometry(.43, .43, .28, 18), mat(0x111315)); w.rotation.z = Math.PI / 2; w.position.set(x, .48, z); w.castShadow = true; car.add(w); wheels.push(w)}
+        car.position.set(0, 0, 5);
+        let speed = 0, heading = 0, score = 0, cash = 0; const keys = {}; let active = false;
+        function makeCheckpoint(x, z) {let g = new THREE.Group(); let ring = new THREE.Mesh(new THREE.TorusGeometry(2.8, .18, 12, 40), new THREE.MeshStandardMaterial({color: 0xffd16b, emissive: 0xffa52b, emissiveIntensity: 1.5, metalness: .5, roughness: .25})); ring.position.y = 3.2; g.add(ring); let beam = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 3.2, 8), gold); beam.position.y = 1.6; g.add(beam); g.position.set(x, 0, z); scene.add(g); return g}
+        const checkpoints = [[-42, -42], [42, -84], [84, -42], [42, 42], [-42, 84], [-84, 42], [-126, -42], [0, -126]].map(p => makeCheckpoint(...p)); let next = 0;
+        const traffic = [];
+        for (let i = 0; i < 12; i++) {let t = new THREE.Group(); let c = new THREE.Mesh(new THREE.BoxGeometry(1.8, .65, 3.5), mat([0x9e3e32, 0xd4d0c4, 0x263c35, 0x8b793b][i % 4], .35, .4)); c.position.y = .7; t.add(c); t.position.set((Math.floor(Math.random() * 5) - 2) * 42, 0, -130 + Math.random() * 260); t.userData.v = .12 + Math.random() * .2; scene.add(t); traffic.push(t)}
+        function showToast(s) {let el = document.getElementById('toast'); el.textContent = s; el.style.opacity = 1; clearTimeout(showToast.t); showToast.t = setTimeout(() => el.style.opacity = 0, 1500)}
+        function reset() {car.position.set(0, 0, 5); speed = 0; heading = 0; car.rotation.y = 0}
+        document.getElementById('play').onclick = () => {active = true; document.getElementById('start').style.display = 'none'; showToast('WELCOME TO NEON BAY')};
+        addEventListener('keydown', e => {keys[e.code] = true; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if (e.code === 'KeyR') reset()});
+        addEventListener('keyup', e => keys[e.code] = false);
+        document.querySelectorAll('[data-key]').forEach(b => {let k = b.dataset.key; b.addEventListener('pointerdown', e => {e.preventDefault(); keys[k] = true; b.setPointerCapture(e.pointerId)});['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => keys[k] = false))});
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate); let dt = Math.min(clock.getDelta(), .04);
+            if (active) {
+                let accel = keys.KeyW || keys.ArrowUp, brake = keys.KeyS || keys.ArrowDown, left = keys.KeyA || keys.ArrowLeft, right = keys.KeyD || keys.ArrowRight, boost = keys.ShiftLeft || keys.ShiftRight;
+                if (accel) speed += (boost ? 25 : 15) * dt; if (brake) speed -= 22 * dt;
+                speed *= Math.pow(keys.Space ? .965 : .989, dt * 60); speed = THREE.MathUtils.clamp(speed, -13, boost ? 43 : 30);
+                let steer = (right ? 1 : 0) - (left ? 1 : 0); heading += steer * dt * (1.8 + Math.min(Math.abs(speed) / 14, 1.7)) * (speed < 0 ? -1 : 1);
+                car.rotation.y = heading; let forward = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading)); car.position.addScaledVector(forward, speed * dt);
+                // keep car inside city bounds
+                car.position.x = THREE.MathUtils.clamp(car.position.x, -146, 146); car.position.z = THREE.MathUtils.clamp(car.position.z, -146, 146);
+                // simple building/road feel: drag when off road
+                let onRoad = roads.some(r => Math.abs(car.position.x - r.x) < r.w / 2 + 1.5 || Math.abs(car.position.z - r.z) < r.d / 2 + 1.5); if (!onRoad) speed *= .94;
+                wheels.forEach(w => w.rotation.x -= speed * dt * 1.5);
+                traffic.forEach(t => {t.position.z += t.userData.v * dt * 20; if (t.position.z > 150) t.position.z = -150; let dx = t.position.x - car.position.x, dz = t.position.z - car.position.z; if (Math.hypot(dx, dz) < 2.3) {speed *= .88} });
+                let cp = checkpoints[next]; if (cp && car.position.distanceTo(cp.position) < 4.5) {cp.visible = false; score++; cash += 250; next++; if (next < checkpoints.length) showToast('CHECKPOINT COLLECTED  +$250'); else showToast('CITY CHAMPION! ALL CHECKPOINTS COMPLETE');}
+                // camera chase
+                let camOffset = new THREE.Vector3(0, 7, 13).applyAxisAngle(new THREE.Vector3(0, 1, 0), heading); let desired = car.position.clone().add(camOffset); camera.position.lerp(desired, 1 - Math.pow(.001, dt)); camera.lookAt(car.position.clone().add(new THREE.Vector3(0, 1, 0)));
+                document.getElementById('speed').textContent = Math.round(Math.abs(speed) * 3.6); document.getElementById('cash').textContent = '$' + cash; document.getElementById('score').textContent = score + ' / 8';
+            } else {camera.position.set(0, 17, 27); camera.lookAt(0, 0, 0)}
+            renderer.render(scene, camera);
+        }
+        animate();
+        addEventListener('resize', () => {camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight)});
+    </script>
+</body>
+
+</html>
